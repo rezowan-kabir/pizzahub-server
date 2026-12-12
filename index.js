@@ -1,62 +1,43 @@
-import { PORT, validateEnv } from "./src/config/env.js";
-import app from "./src/app.js";
-import { connectToMongoDB, disconnectFromMongoDB } from "./src/config/db.js";
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { MongoClient } from "mongodb";
 
-// Preserved from the original entry point for backwards compatibility.
-export { connectToMongoDB, disconnectFromMongoDB };
+dotenv.config();
 
-// Startup order: validate env -> connect to MongoDB -> listen.
+const app = express();
+const port = process.env.PORT || 5000;
+
+app.use(cors());
+app.use(express.json());
+
+// Database connection
+const client = new MongoClient(process.env.MONGODB_URL);
+
+export async function connectToMongoDB() {
+  await client.connect();
+  console.log("MongoDB connected successfully!");
+  return client;
+}
+
+export async function disconnectFromMongoDB() {
+  await client.close();
+}
+
+// Home route
+app.get("/", (req, res) => {
+  res.send("PizzaHub server is running!");
+});
+
+// Start server
 async function startServer() {
-  if (!validateEnv()) {
-    process.exit(1);
-  }
+  await connectToMongoDB();
 
-  try {
-    await connectToMongoDB();
-  } catch {
-    console.error(
-      "[server] Startup aborted: could not connect to MongoDB. " +
-        "Check MONGODB_URL in your .env file."
-    );
-    process.exit(1);
-  }
-
-  const server = app.listen(PORT, () => {
-    console.log(`[server] pizzahub-server listening on port ${PORT}`);
+  app.listen(port, () => {
+    console.log(`PizzaHub server running on port ${port}`);
   });
-
-  // Graceful shutdown: stop accepting requests, close MongoDB, exit 0.
-  let shuttingDown = false;
-  async function shutdown(signal) {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    console.log(`[server] ${signal} received, shutting down gracefully...`);
-
-    const forceExit = setTimeout(() => {
-      console.error("[server] Forced shutdown: timeout exceeded.");
-      process.exit(1);
-    }, 10000);
-    forceExit.unref?.();
-
-    server.close(async () => {
-      try {
-        await disconnectFromMongoDB();
-      } catch (err) {
-        console.error(
-          "[server] Error while closing MongoDB connection:",
-          err instanceof Error ? err.message : err
-        );
-      }
-      clearTimeout(forceExit);
-      process.exit(0);
-    });
-
-    // Drop keep-alive connections so server.close() can finish.
-    server.closeAllConnections?.();
-  }
-
-  process.on("SIGINT", () => shutdown("SIGINT"));
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
 startServer();
+
+export default app;

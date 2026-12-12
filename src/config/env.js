@@ -7,6 +7,18 @@ export const NODE_ENV = process.env.NODE_ENV || "development";
 export const PORT = Number(process.env.PORT) || 5000;
 export const MONGODB_URL = process.env.MONGODB_URL;
 
+// ---------------------------------------------------------------------------
+// Better Auth JWT verification (issued by the Next.js auth server).
+// Defaults match the client's local defaults (BETTER_AUTH_URL /
+// NEXT_PUBLIC_BASE_URL = http://localhost:3000) — keep them in sync:
+//   issuer/audience MUST equal the client's BETTER_AUTH_URL
+//   jwksUrl        = {BETTER_AUTH_URL}/api/auth/jwks
+// ---------------------------------------------------------------------------
+export const AUTH_JWKS_URL =
+  process.env.AUTH_JWKS_URL || "http://localhost:3000/api/auth/jwks";
+export const AUTH_ISSUER = process.env.AUTH_ISSUER || "http://localhost:3000";
+export const AUTH_AUDIENCE = process.env.AUTH_AUDIENCE || AUTH_ISSUER;
+
 // Explicit CORS allowlist. CLIENT_URL may contain multiple origins,
 // comma-separated (e.g. "http://localhost:3000,https://pizzahub.vercel.app").
 export const ALLOWED_ORIGINS = (
