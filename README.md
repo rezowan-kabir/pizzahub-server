@@ -13,9 +13,14 @@ npm start              # production
 
 Default URL: `http://localhost:5000` — health check at `GET /` or `GET /health`.
 
+**Full request/response reference: [`docs/API.md`](docs/API.md)** — envelope,
+auth, every menu/order endpoint, validation rules, plan limits and errors.
+
 ## Environment variables
 
-See `.env.example`. Required: `MONGODB_URL`. Optional: `PORT`, `CLIENT_URL`, `NODE_ENV`.
+See `.env.example`. Required: `MONGODB_URL`. Optional: `PORT`, `CLIENT_URL`,
+`NODE_ENV`, `IMGBB_API_KEY` (menu image uploads — without it
+`POST /api/v1/menu/:id/images` answers `503`).
 
 ## Project structure
 
@@ -26,10 +31,13 @@ src/
 ├── config/
 │   ├── env.js            # env loading, defaults, validation
 │   └── db.js             # MongoClient singleton, connect/disconnect/getDb
-├── controllers/          # request handlers (health, …)
-├── middleware/           # cors, notFound, errorHandler
-├── routes/               # central route registry (mount new features here)
-└── utils/                # apiResponse (envelope), redact (log scrubbing)
+├── controllers/          # request handlers (health, auth, menu, orders)
+├── middleware/           # cors, notFound, errorHandler, auth (JWT + roles), upload
+├── routes/               # central route registry + feature routers
+├── services/             # imgbb (image hosting client)
+└── utils/                # apiResponse (envelope), menu (shared rules), redact
+scripts/                  # seed-menu, backfill-menu-status
+docs/API.md               # endpoint request/response documentation
 ```
 
 ## API response envelope

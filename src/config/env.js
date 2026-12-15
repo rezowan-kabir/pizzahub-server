@@ -28,6 +28,17 @@ export const ALLOWED_ORIGINS = (
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// ---------------------------------------------------------------------------
+// ImgBB image hosting (https://api.imgbb.com). The key stays on the server:
+// it is read here and only ever sent to ImgBB, never returned to a client
+// or written to a log. Optional — without it the image upload endpoints
+// answer 503 until a key is added to .env.
+// ---------------------------------------------------------------------------
+export const IMGBB_API_KEY = process.env.IMGBB_API_KEY || "";
+export const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
+// Hard ceiling for one uploaded image regardless of the .env configuration.
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 // Validate required variables at startup. Returns false when something
 // is missing so the entry point can abort before touching the network.
 export function validateEnv() {
